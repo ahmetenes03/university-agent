@@ -302,6 +302,29 @@
             font-size: 12px;
         }
 
+        .trace-list {
+            display: grid;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .trace-item {
+            display: grid;
+            gap: 2px;
+            border-left: 3px solid #93c5fd;
+            border-radius: 6px;
+            background: #f8fbff;
+            padding: 8px 10px;
+            color: #536273;
+            font-size: 12px;
+        }
+
+        .trace-item strong {
+            color: #1d4ed8;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
         .composer {
             border-top: 1px solid rgba(148, 163, 184, 0.35);
             background: rgba(255, 255, 255, 0.92);
@@ -512,7 +535,7 @@
 
                     <section>
                         <label for="studentId" class="label">Ogrenci No</label>
-                        <input id="studentId" class="field" type="text" value="232923049">
+                        <input id="studentId" class="field" type="text" value="202400001">
                     </section>
 
                     <section id="profileCard" class="hidden rounded-lg border border-slate-200 bg-white p-4">
@@ -738,7 +761,7 @@
 
                 const data = await response.json();
                 removeTyping(typingId);
-                addMessage(data.answer, 'assistant', data.sources || []);
+                addMessage(data.answer, 'assistant', data.sources || [], data.tool_trace || []);
                 updateStatus(true);
             } catch (error) {
                 removeTyping(typingId);
@@ -750,7 +773,7 @@
             }
         }
 
-        function addMessage(content, role, sources = []) {
+        function addMessage(content, role, sources = [], toolTrace = []) {
             const container = document.getElementById('chatMessages');
             const row = document.createElement('div');
             row.className = `message-row ${role}`;
@@ -779,6 +802,26 @@
                     </div>
                 `;
                 bubble.appendChild(sourceBlock);
+            }
+
+            if (role === 'assistant' && toolTrace.length > 0) {
+                const traceBlock = document.createElement('div');
+                traceBlock.className = 'source-toggle';
+                traceBlock.innerHTML = `
+                    <button type="button" onclick="toggleSources(this)">
+                        <i data-lucide="workflow" class="h-4 w-4"></i>
+                        Islem adimlari (${toolTrace.length})
+                    </button>
+                    <div class="trace-list hidden">
+                        ${toolTrace.map((item) => `
+                            <div class="trace-item">
+                                <strong>${escapeHtml(item.step || 'adim')}</strong>
+                                <span>${escapeHtml(item.detail || '')}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                bubble.appendChild(traceBlock);
             }
 
             row.appendChild(bubble);

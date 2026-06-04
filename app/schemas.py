@@ -26,7 +26,7 @@ class ChatRequest(BaseModel):
                 "message": "Bu dönem hangi dersi alayım?",
                 "session_id": "demo_session",
                 "role": "student",
-                "student_id": "232923049",
+                "student_id": "202400001",
             }
         }
 
@@ -39,12 +39,19 @@ class SourceInfo(BaseModel):
     distance: float | None = Field(default=None, description="Benzerlik skoru (küçük = daha benzer)")
 
 
+class ToolTraceItem(BaseModel):
+    """Cevabi uretirken calisan adim bilgisi."""
+    step: str = Field(description="Calisan adim veya tool adi")
+    detail: str = Field(description="Adimin kisa aciklamasi")
+
+
 class ChatResponse(BaseModel):
     """Chat endpoint'i icin cevap modeli."""
     answer: str = Field(description="LLM cevabi")
     sources: list[SourceInfo] = Field(description="Kullanilan kaynaklar")
     session_id: str = Field(description="Oturum ID'si")
     session_summary: str = Field(default="", description="Oturum özeti")
+    tool_trace: list[ToolTraceItem] = Field(default_factory=list, description="Cevap uretim adimlari")
 
     class Config:
         json_schema_extra = {
@@ -60,5 +67,8 @@ class ChatResponse(BaseModel):
                 ],
                 "session_id": "demo_session",
                 "session_summary": "Son sorular: Staj için kaç saat lazım?",
+                "tool_trace": [
+                    {"step": "retrieval", "detail": "internship kategorisinde dokuman arandi"}
+                ],
             }
         }

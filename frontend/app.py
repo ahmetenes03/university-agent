@@ -137,7 +137,7 @@ def main() -> None:
 
         student_id = st.text_input(
             "Ogrenci ID",
-            value="232923049",
+            value="202400001",
             help="Kisilesel cevaplar icin ogrenci ID",
         )
 

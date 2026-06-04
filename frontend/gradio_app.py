@@ -190,7 +190,7 @@ def create_app() -> gr.Blocks:
 
                 student_id = gr.Textbox(
                     label="Ogrenci ID",
-                    value="232923049",
+                    value="202400001",
                     lines=1,
                 )
 

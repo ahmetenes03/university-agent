@@ -17,6 +17,7 @@ Bu proje okul projesi kapsaminda hazirlanmistir. Amac yalnizca genel bir chatbot
 - Ders onkosul kontrolu
 - Alinabilecek dersleri listeleme
 - Transkript basari paternine gore secmeli ders onerisi
+- Cevap uretim adimlarini gosteren tool/retrieval trace bilgisi
 - Ogrenci/danisman rol secimi
 - FastAPI backend ve statik dashboard arayuzu
 
@@ -200,6 +201,14 @@ streamlit run frontend/app.py
 | GET | `/students/{student_id}/elective-recommendations` | Transkripte gore secmeli ders onerisi |
 | GET | `/students/{student_id}/check-prereq/{course_code}` | Ders onkosul kontrolu |
 
+## Testler
+
+LLM veya API anahtari gerektirmeyen deterministik servis testleri:
+
+```powershell
+python -m unittest discover
+```
+
 ## Demo Sorulari
 
 Frontend veya `/chat` endpointi uzerinden su sorular denenebilir:
@@ -227,6 +236,14 @@ Frontend veya `/chat` endpointi uzerinden su sorular denenebilir:
 
 - `students.json`: ogrenci profili ve transkript
 - `courses.json`: ders katalogu, donem ve onkosul bilgileri
+
+Varsayilan demo ogrenci ID'si:
+
+```text
+202400001
+```
+
+Bu veri anonim demo verisidir; gercek ogrenci bilgisi icermemelidir.
 
 Gercek sistemde bu veriler ogrenci bilgi sistemi veya veritabani entegrasyonu ile alinmalidir.
 
@@ -266,4 +283,3 @@ Kisa vadeli teknik hedefler:
 - Tool trace bilgisini frontend'de gostermek
 - Testleri eklemek
 - `RAGService` icindeki sorumluluklari `DocumentQAService` ve `AcademicAgentService` olarak ayirmak
-

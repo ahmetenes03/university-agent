@@ -83,6 +83,8 @@ class RAGService:
         6. Cevabi memory'e kaydet
         7. Cevap + kaynak bilgisi dondur
         """
+        tool_trace: list[dict[str, str]] = []
+
         if self._is_elective_recommendation_question(question):
             result = self._answer_elective_recommendation(question, session_id, user_role, student_id)
             return result
@@ -101,7 +103,17 @@ class RAGService:
                 )
 
         # ADIM 2: Dokumanlarda ara
-        results = self.vector_store.search(question, top_k=top_k)
+        category = self._infer_document_category(question)
+        results = self._safe_document_search(question, top_k=top_k, category=category)
+        if category:
+            tool_trace.append({
+                "step": "category_routing",
+                "detail": f"Soru '{category}' kategorisine yonlendirildi.",
+            })
+        tool_trace.append({
+            "step": "retrieval",
+            "detail": f"{len(results)} dokuman parcasi bulundu.",
+        })
 
         # ADIM 3: Context hazirla (ogrenci + dokuman)
         context = self._build_context(results, student_context)
@@ -131,7 +143,41 @@ class RAGService:
             "context_used": context,
             "session_summary": self.memory.get_session_summary(session_id),
             "student_context": student_context if student_context else None,
+            "tool_trace": tool_trace,
         }
+
+    def _infer_document_category(self, question: str) -> str | None:
+        """Soruya gore ChromaDB kategori filtresi sec."""
+        normalized = question.lower()
+        category_keywords = {
+            "internship": ("staj", "işyeri", "isyeri", "mesleki eğitim", "mesleki egitim"),
+            "graduation": ("mezun", "mezuniyet", "kredi kaldi", "kredi kaldı"),
+            "curriculum": ("mufredat", "müfredat", "donem", "dönem", "ders plani", "ders planı"),
+            "courses": ("ders", "onkosul", "önkoşul", "akts"),
+            "regulations": ("yonetmelik", "yönetmelik", "usul", "esas"),
+            "registration": ("kayit", "kayıt", "ders kaydi", "ders kaydı"),
+        }
+        for category, keywords in category_keywords.items():
+            if any(keyword in normalized for keyword in keywords):
+                return category
+        return None
+
+    def _safe_document_search(self, question: str, top_k: int, category: str | None = None) -> list[dict[str, Any]]:
+        """
+        Dokuman aramasini kategori filtresiyle dener.
+
+        Kategori filtresi hic sonuc getirmezse genel aramaya duser. ChromaDB
+        lokal state'i bozulursa chat endpoint'inin tamamen 500 vermemesi icin
+        bos sonuc dondurur.
+        """
+        try:
+            if category:
+                results = self.vector_store.search(question, top_k=top_k, category=category)
+                if results:
+                    return results
+            return self.vector_store.search(question, top_k=top_k)
+        except Exception:
+            return []
 
     def _is_elective_recommendation_question(self, question: str) -> bool:
         """Secmeli ders onerisi sorularini RAG yerine akademik tool'a yonlendir."""
@@ -189,6 +235,20 @@ class RAGService:
             "context_used": recommendation,
             "session_summary": self.memory.get_session_summary(session_id),
             "student_context": self.student_service.get_student_context(student_id) if student_id else None,
+            "tool_trace": [
+                {
+                    "step": "intent_router",
+                    "detail": "Soru secmeli/ders onerisi olarak siniflandirildi.",
+                },
+                {
+                    "step": "academic_recommendation_tool",
+                    "detail": "Transkript not paterni ve ders katalogu uzerinden oneri hesaplandi.",
+                },
+                {
+                    "step": "llm_explanation",
+                    "detail": "Hesaplanan tool sonucu LLM ile dogal cevaba donusturuldu.",
+                },
+            ],
         }
 
     def _format_elective_recommendation_answer(self, recommendation: dict[str, Any]) -> str:

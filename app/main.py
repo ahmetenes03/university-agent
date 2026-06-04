@@ -78,6 +78,7 @@ def chat(request: ChatRequest) -> ChatResponse:
             sources=result["sources"],
             session_id=request.session_id,
             session_summary=result.get("session_summary", ""),
+            tool_trace=result.get("tool_trace", []),
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Sunucu hatasi: {str(e)}")
