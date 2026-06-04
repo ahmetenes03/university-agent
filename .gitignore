@@ -1,0 +1,68 @@
+########################################
+# Python
+########################################
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+########################################
+# Virtual environments
+########################################
+venv/
+.venv/
+env/
+ENV/
+
+########################################
+# Environment and secrets
+########################################
+.env
+.env.*
+!.env.example
+
+########################################
+# Local app/runtime data
+########################################
+data/chroma_store/
+data/chroma_store_broken/
+data/memory/
+*.sqlite
+*.sqlite3
+
+########################################
+# Logs and caches
+########################################
+*.log
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+########################################
+# Frontend / tooling
+########################################
+node_modules/
+dist/
+build/
+.next/
+.vite/
+
+########################################
+# OS / editor
+########################################
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+########################################
+# Large local source documents
+########################################
+# Keep curated Markdown/text documents in git. Put raw/private PDFs in
+# data/documents/raw/ locally unless they are intentionally part of the repo.
+data/documents/raw/

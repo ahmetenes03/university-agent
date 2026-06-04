@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universite Asistan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #182230;
+            --muted: #667085;
+            --line: #d9e2ec;
+            --panel: rgba(255, 255, 255, 0.86);
+            --panel-solid: #ffffff;
+            --wash: #f5f7fb;
+            --brand: #2563eb;
+            --accent: #0f9f6e;
+            --warning: #b7791f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                linear-gradient(135deg, rgba(37, 99, 235, 0.10), transparent 34%),
+                linear-gradient(225deg, rgba(15, 159, 110, 0.10), transparent 30%),
+                #eef3f8;
+        }
+
+        button, input, textarea { font: inherit; }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 292px minmax(0, 1fr) 336px;
+            height: 100vh;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .panel {
+            border: 1px solid rgba(148, 163, 184, 0.34);
+            background: var(--panel);
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(14px);
+        }
+
+        .side-panel, .context-panel, .chat-panel {
+            min-height: 0;
+            border-radius: 8px;
+        }
+
+        .side-panel, .context-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-panel {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            overflow: hidden;
+        }
+
+        .icon-btn {
+            display: inline-grid;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: #344054;
+            transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+        }
+
+        .icon-btn:hover {
+            border-color: #9db2ce;
+            background: #f8fafc;
+            transform: translateY(-1px);
+        }
+
+        .field {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.88);
+            padding: 10px 12px;
+            color: var(--ink);
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .field:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            color: #475467;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #edf2f7;
+        }
+
+        .segmented button {
+            min-height: 38px;
+            border: 0;
+            border-radius: 6px;
+            color: #516070;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 700;
+            transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .segmented button.active {
+            color: #0f172a;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+        }
+
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            border: 0;
+            border-radius: 8px;
+            background: #1d4ed8;
+            color: #fff;
+            font-weight: 800;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .primary-btn:hover { background: #1e40af; transform: translateY(-1px); }
+        .primary-btn:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+
+        .quiet-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: #344054;
+            font-size: 13px;
+            font-weight: 800;
+            transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .quiet-btn:hover { border-color: #b6c4d6; background: #f8fafc; transform: translateY(-1px); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 32px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: #475467;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #94a3b8;
+        }
+
+        .status-dot.ok { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12); }
+        .status-dot.bad { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12); }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .metric {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            padding: 12px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .metric strong {
+            display: block;
+            margin-top: 4px;
+            color: var(--ink);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .messages {
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px;
+            background:
+                linear-gradient(rgba(255,255,255,0.72), rgba(255,255,255,0.72)),
+                radial-gradient(circle at 24px 24px, rgba(37,99,235,0.09) 1px, transparent 1px);
+            background-size: auto, 26px 26px;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 14px;
+            animation: rise 180ms ease-out;
+        }
+
+        .message-row.user { justify-content: flex-end; }
+
+        .bubble {
+            max-width: min(760px, 84%);
+            border-radius: 8px;
+            padding: 14px 16px;
+            line-height: 1.62;
+            font-size: 14px;
+        }
+
+        .bubble.user {
+            color: #fff;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.18);
+        }
+
+        .bubble.assistant {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: #283548;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        .bubble.assistant :is(p, ul, ol) { margin: 0 0 10px; }
+        .bubble.assistant :is(p, ul, ol):last-child { margin-bottom: 0; }
+        .bubble.assistant ul, .bubble.assistant ol { padding-left: 18px; }
+        .bubble.assistant code { border-radius: 4px; background: #eef2f7; padding: 1px 5px; }
+
+        .source-toggle {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e6edf5;
+        }
+
+        .source-toggle button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 0;
+            background: transparent;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .source-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .source-item {
+            border: 1px solid #e6edf5;
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 10px;
+            color: #536273;
+            font-size: 12px;
+        }
+
+        .composer {
+            border-top: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(255, 255, 255, 0.92);
+            padding: 14px 16px;
+        }
+
+        .composer-box {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: end;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .composer textarea {
+            max-height: 132px;
+            min-height: 48px;
+            resize: none;
+        }
+
+        .quick-grid {
+            display: grid;
+            gap: 8px;
+        }
+
+        .quick-grid button {
+            min-height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: #344054;
+            padding: 9px 10px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 700;
+            transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .quick-grid button:hover {
+            border-color: #93b4e9;
+            background: #f7fbff;
+            transform: translateY(-1px);
+        }
+
+        .course-item {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            padding: 10px;
+        }
+
+        .course-code {
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .course-name {
+            margin-top: 2px;
+            color: #29364a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .course-meta {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .typing {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .typing i {
+            width: 7px;
+            height: 7px;
+            border-radius: 99px;
+            background: #7b8794;
+            animation: blink 1.2s infinite both;
+        }
+
+        .typing i:nth-child(2) { animation-delay: .18s; }
+        .typing i:nth-child(3) { animation-delay: .36s; }
+
+        .empty-state {
+            display: grid;
+            max-width: 720px;
+            margin: 9vh auto 0;
+            gap: 18px;
+        }
+
+        .empty-title {
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: 0;
+        }
+
+        .empty-copy {
+            max-width: 620px;
+            color: #5d6b7d;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .mobile-menu { display: none; }
+
+        @keyframes blink {
+            0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+            40% { opacity: 1; transform: translateY(-2px); }
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c6d1df; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9fb0c5; }
+
+        @media (max-width: 1180px) {
+            .app-shell {
+                grid-template-columns: 280px minmax(0, 1fr);
+            }
+            .context-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 860px) {
+            body { overflow: auto; }
+            .app-shell {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: 100vh;
+                padding: 10px;
+            }
+            .side-panel {
+                display: none;
+            }
+            .side-panel.open {
+                display: flex;
+                position: fixed;
+                inset: 10px auto 10px 10px;
+                z-index: 30;
+                width: min(320px, calc(100vw - 20px));
+            }
+            .chat-panel {
+                min-height: calc(100vh - 20px);
+            }
+            .messages {
+                min-height: 52vh;
+                padding: 14px;
+            }
+            .bubble {
+                max-width: 94%;
+            }
+            .mobile-menu {
+                display: inline-grid;
+            }
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+            .composer-box {
+                grid-template-columns: 1fr;
+            }
+            .composer .primary-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside id="sidebar" class="side-panel panel">
+            <div class="p-5 border-b border-slate-200/70">
+                <div class="flex items-center gap-3">
+                    <div class="grid h-11 w-11 place-items-center rounded-lg bg-blue-600 text-white">
+                        <i data-lucide="graduation-cap" class="h-6 w-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold leading-tight">Universite Asistan</h1>
+                        <p class="text-xs font-semibold text-slate-500">Akademik karar destek</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="min-h-0 flex-1 overflow-y-auto p-5">
+                <div class="space-y-5">
+                    <section>
+                        <label for="apiBase" class="label">API Adresi</label>
+                        <input id="apiBase" class="field" type="text" value="http://127.0.0.1:8000">
+                    </section>
+
+                    <section>
+                        <span class="label">Rol</span>
+                        <div class="segmented" role="tablist" aria-label="Rol secimi">
+                            <button id="roleStudent" class="active" type="button" onclick="setRole('student')">Ogrenci</button>
+                            <button id="roleAdvisor" type="button" onclick="setRole('advisor')">Danisman</button>
+                        </div>
+                    </section>
+
+                    <section>
+                        <label for="studentId" class="label">Ogrenci No</label>
+                        <input id="studentId" class="field" type="text" value="232923049">
+                    </section>
+
+                    <section id="profileCard" class="hidden rounded-lg border border-slate-200 bg-white p-4">
+                        <div class="flex items-start gap-3">
+                            <div id="avatarInitials" class="grid h-11 w-11 place-items-center rounded-lg bg-emerald-600 text-sm font-extrabold text-white">AS</div>
+                            <div class="min-w-0">
+                                <h2 id="profileName" class="truncate text-sm font-extrabold">-</h2>
+                                <p id="profileDept" class="mt-1 text-xs font-semibold text-slate-500">-</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                            <div class="rounded-lg bg-slate-50 p-3">
+                                <span class="font-bold text-slate-500">GPA</span>
+                                <strong id="profileGpa" class="mt-1 block text-base text-slate-900">-</strong>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 p-3">
+                                <span class="font-bold text-slate-500">Donem</span>
+                                <strong id="profileSemester" class="mt-1 block text-base text-slate-900">-</strong>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="mb-2 flex justify-between text-xs font-bold">
+                                <span class="text-slate-500">Mezuniyet</span>
+                                <span id="profileProgress" class="text-blue-700">-</span>
+                            </div>
+                            <div class="h-2.5 overflow-hidden rounded-full bg-slate-200">
+                                <div id="progressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div>
+                            </div>
+                            <p id="profileCredits" class="mt-2 text-xs font-semibold text-slate-500">-</p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <span class="label">Hazir Sorular</span>
+                        <div class="quick-grid">
+                            <button type="button" onclick="quickAsk('Bu donem hangi dersi almaliyim?')">Bu donem hangi dersi almaliyim?</button>
+                            <button type="button" onclick="quickAsk('Mezuniyet icin kac kredim kaldi?')">Mezuniyet icin kac kredim kaldi?</button>
+                            <button type="button" onclick="quickAsk('Staj kosullari neler?')">Staj kosullari neler?</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="grid gap-2 border-t border-slate-200/70 p-4">
+                <button class="quiet-btn" type="button" onclick="loadProfile()">
+                    <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                    Profili Yukle
+                </button>
+                <button class="quiet-btn" type="button" onclick="clearChat()">
+                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    Sohbeti Temizle
+                </button>
+            </div>
+        </aside>
+
+        <main class="chat-panel panel">
+            <header class="flex items-center justify-between gap-3 border-b border-slate-200/70 bg-white/80 px-5 py-4">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button class="icon-btn mobile-menu" type="button" onclick="toggleSidebar()" aria-label="Menu">
+                        <i data-lucide="menu" class="h-5 w-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 class="truncate text-base font-extrabold">Akademik Sohbet</h2>
+                            <span class="hidden rounded-full bg-amber-100 px-2 py-1 text-[11px] font-extrabold text-amber-800 sm:inline-flex">RAG</span>
+                        </div>
+                        <p class="mt-1 text-xs font-semibold text-slate-500">Mufredat, staj ve ogrenci verileriyle kaynakli cevap</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="status-pill">
+                        <span id="statusDot" class="status-dot"></span>
+                        <span id="statusText">Kontrol ediliyor</span>
+                    </span>
+                </div>
+            </header>
+
+            <div id="chatMessages" class="messages">
+                <div id="welcomeState" class="empty-state">
+                    <div>
+                        <p class="mb-3 text-sm font-extrabold uppercase text-blue-700">Universite Asistan</p>
+                        <h3 class="empty-title">Ders, mezuniyet ve staj kararlarini tek ekranda netlestir.</h3>
+                    </div>
+                    <p class="empty-copy">
+                        Ogrenci numarasini gir, profili yukle ve dokumanlara dayali cevap al. Kaynaklar her cevabin altinda acilabilir.
+                    </p>
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <span>Rol</span>
+                            <strong id="heroRole">Ogrenci</strong>
+                        </div>
+                        <div class="metric">
+                            <span>Oturum</span>
+                            <strong id="heroSession">Yeni</strong>
+                        </div>
+                        <div class="metric">
+                            <span>Kaynak</span>
+                            <strong>RAG</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer">
+                <div class="composer-box">
+                    <textarea id="messageInput" class="field" rows="1" placeholder="Sorunu yaz..." onkeydown="handleKeyDown(event)"></textarea>
+                    <button id="sendBtn" class="primary-btn px-5" type="button" onclick="sendMessage()">
+                        <i data-lucide="send-horizontal" class="h-5 w-5"></i>
+                        Gonder
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <aside class="context-panel panel">
+            <div class="border-b border-slate-200/70 p-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-extrabold">Akademik Durum</h2>
+                        <p class="mt-1 text-xs font-semibold text-slate-500">Profil ve ders ozeti</p>
+                    </div>
+                    <div class="grid h-10 w-10 place-items-center rounded-lg bg-slate-900 text-white">
+                        <i data-lucide="chart-no-axes-combined" class="h-5 w-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="min-h-0 flex-1 overflow-y-auto p-5">
+                <div class="space-y-5">
+                    <section class="metric-grid">
+                        <div class="metric">
+                            <span>GPA</span>
+                            <strong id="contextGpa">-</strong>
+                        </div>
+                        <div class="metric">
+                            <span>AKTS</span>
+                            <strong id="contextCredits">-</strong>
+                        </div>
+                        <div class="metric">
+                            <span>Ders</span>
+                            <strong id="contextCourseCount">-</strong>
+                        </div>
+                    </section>
+
+                    <section id="coursesCard" class="hidden">
+                        <div class="mb-3 flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold">Alinabilecek Dersler</h3>
+                            <span id="courseBadge" class="rounded-full bg-emerald-100 px-2 py-1 text-xs font-extrabold text-emerald-700">0</span>
+                        </div>
+                        <div id="coursesList" class="grid gap-2"></div>
+                    </section>
+
+                    <section class="rounded-lg border border-slate-200 bg-white p-4">
+                        <div class="mb-3 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="h-4 w-4 text-emerald-600"></i>
+                            <h3 class="text-sm font-extrabold">Cevap Politikasi</h3>
+                        </div>
+                        <p class="text-sm leading-6 text-slate-600">Cevaplar dokuman parcalarindan uretilir. Kritik kararlar icin resmi duyuru ve danisman kontrolu gerekir.</p>
+                    </section>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        let currentRole = 'student';
+        let sessionId = crypto.randomUUID();
+        let isLoading = false;
+
+        function setRole(role) {
+            currentRole = role;
+            document.getElementById('roleStudent').classList.toggle('active', role === 'student');
+            document.getElementById('roleAdvisor').classList.toggle('active', role === 'advisor');
+            document.getElementById('heroRole').textContent = role === 'student' ? 'Ogrenci' : 'Danisman';
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function quickAsk(question) {
+            const input = document.getElementById('messageInput');
+            input.value = question;
+            input.focus();
+            sendMessage();
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message || isLoading) return;
+
+            removeWelcome();
+            addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+
+            isLoading = true;
+            document.getElementById('sendBtn').disabled = true;
+            const typingId = showTyping();
+
+            try {
+                const apiBase = normalizedApiBase();
+                const response = await fetch(`${apiBase}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message,
+                        session_id: sessionId,
+                        role: currentRole,
+                        student_id: document.getElementById('studentId').value.trim()
+                    })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                removeTyping(typingId);
+                addMessage(data.answer, 'assistant', data.sources || []);
+                updateStatus(true);
+            } catch (error) {
+                removeTyping(typingId);
+                addMessage(`Baglanti hatasi: ${error.message}`, 'assistant');
+                updateStatus(false);
+            } finally {
+                isLoading = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+        }
+
+        function addMessage(content, role, sources = []) {
+            const container = document.getElementById('chatMessages');
+            const row = document.createElement('div');
+            row.className = `message-row ${role}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = `bubble ${role}`;
+            bubble.innerHTML = role === 'user'
+                ? `<p class="whitespace-pre-wrap">${escapeHtml(content)}</p>`
+                : `<div>${marked.parse(content)}</div>`;
+
+            if (role === 'assistant' && sources.length > 0) {
+                const sourceBlock = document.createElement('div');
+                sourceBlock.className = 'source-toggle';
+                sourceBlock.innerHTML = `
+                    <button type="button" onclick="toggleSources(this)">
+                        <i data-lucide="book-open" class="h-4 w-4"></i>
+                        Kaynaklar (${sources.length})
+                    </button>
+                    <div class="source-list hidden">
+                        ${sources.map((source, index) => `
+                            <div class="source-item">
+                                <strong>${index + 1}. ${escapeHtml(source.source || 'Kaynak')}</strong>
+                                <span>${escapeHtml(source.category || 'dokuman')}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                bubble.appendChild(sourceBlock);
+            }
+
+            row.appendChild(bubble);
+            container.appendChild(row);
+            if (window.lucide) lucide.createIcons();
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function toggleSources(button) {
+            button.nextElementSibling.classList.toggle('hidden');
+        }
+
+        function showTyping() {
+            const container = document.getElementById('chatMessages');
+            const row = document.createElement('div');
+            const id = `typing-${Date.now()}`;
+            row.id = id;
+            row.className = 'message-row';
+            row.innerHTML = `
+                <div class="bubble assistant">
+                    <span class="typing" aria-label="Yanit hazirlaniyor">
+                        <i></i><i></i><i></i>
+                    </span>
+                </div>
+            `;
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeTyping(id) {
+            const element = document.getElementById(id);
+            if (element) element.remove();
+        }
+
+        function clearChat() {
+            sessionId = crypto.randomUUID();
+            document.getElementById('heroSession').textContent = 'Yeni';
+            document.getElementById('chatMessages').innerHTML = `
+                <div id="welcomeState" class="empty-state">
+                    <div>
+                        <p class="mb-3 text-sm font-extrabold uppercase text-blue-700">Yeni Oturum</p>
+                        <h3 class="empty-title">Sohbet temizlendi.</h3>
+                    </div>
+                    <p class="empty-copy">Yeni bir akademik soru sorabilirsin.</p>
+                </div>
+            `;
+        }
+
+        async function loadProfile() {
+            try {
+                const apiBase = normalizedApiBase();
+                const studentId = document.getElementById('studentId').value.trim();
+                const students = await fetchJson(`${apiBase}/students`);
+                const student = students.find((item) => item.student_id === studentId);
+                if (!student) throw new Error('Ogrenci bulunamadi');
+
+                document.getElementById('profileCard').classList.remove('hidden');
+                document.getElementById('profileName').textContent = student.name || '-';
+                document.getElementById('profileDept').textContent = student.department || '-';
+                const gpa = student.current_gpa ?? student.gpa ?? '-';
+                document.getElementById('profileGpa').textContent = gpa;
+                document.getElementById('profileSemester').textContent = `${student.semester || '-'}. Donem`;
+                document.getElementById('avatarInitials').textContent = initials(student.name);
+                document.getElementById('contextGpa').textContent = gpa;
+
+                const progress = await fetchJson(`${apiBase}/students/${studentId}/progress`);
+                if (!progress.error) {
+                    const percent = progress.progress_percent || 0;
+                    document.getElementById('profileProgress').textContent = `${percent}%`;
+                    document.getElementById('progressBar').style.width = `${percent}%`;
+                    document.getElementById('profileCredits').textContent = `${progress.completed_credits || student.completed_credits || 0}/${progress.required_credits || student.required_credits || 240} AKTS`;
+                    document.getElementById('contextCredits').textContent = `${progress.completed_credits || student.completed_credits || 0}`;
+                }
+
+                const courses = await fetchJson(`${apiBase}/students/${studentId}/eligible-courses`);
+                renderCourses(Array.isArray(courses) ? courses : []);
+                updateStatus(true);
+            } catch (error) {
+                updateStatus(false);
+                addMessage(`Profil yuklenemedi: ${error.message}`, 'assistant');
+            }
+        }
+
+        function renderCourses(courses) {
+            document.getElementById('contextCourseCount').textContent = courses.length;
+            document.getElementById('courseBadge').textContent = courses.length;
+            const card = document.getElementById('coursesCard');
+            const list = document.getElementById('coursesList');
+
+            if (!courses.length) {
+                card.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            card.classList.remove('hidden');
+            list.innerHTML = courses.map((course) => `
+                <article class="course-item">
+                    <div class="course-code">${escapeHtml(course.code || '-')}</div>
+                    <div class="course-name">${escapeHtml(course.name || '-')}</div>
+                    <div class="course-meta">${course.credits || 0} AKTS${course.prerequisites && course.prerequisites.length ? ' · Onkosul var' : ''}</div>
+                </article>
+            `).join('');
+        }
+
+        async function fetchJson(url) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        }
+
+        function normalizedApiBase() {
+            return document.getElementById('apiBase').value.trim().replace(/\/$/, '');
+        }
+
+        function updateStatus(connected) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            dot.className = `status-dot ${connected ? 'ok' : 'bad'}`;
+            text.textContent = connected ? 'API bagli' : 'API yok';
+        }
+
+        function removeWelcome() {
+            const welcome = document.getElementById('welcomeState');
+            if (welcome) welcome.remove();
+        }
+
+        function initials(name = '') {
+            return name.split(' ').filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase() || 'UA';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text ?? '');
+            return div.innerHTML;
+        }
+
+        document.getElementById('messageInput').addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = `${Math.min(this.scrollHeight, 132)}px`;
+        });
+
+        window.addEventListener('load', async () => {
+            if (window.lucide) lucide.createIcons();
+            try {
+                await fetchJson(`${normalizedApiBase()}/health`);
+                updateStatus(true);
+                await loadProfile();
+            } catch {
+                updateStatus(false);
+            }
+        });
+    </script>
+</body>
+</html>
